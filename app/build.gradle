@@ -10,8 +10,8 @@ android {
         applicationId "eu.domob.shopt2"
         minSdk 23
         targetSdk 35
-        versionCode 7
-        versionName "2.5.0"
+        versionCode 8
+        versionName "2.6.0"
     }
 
     def keystorePath = System.getenv("KEYSTORE_PATH")
