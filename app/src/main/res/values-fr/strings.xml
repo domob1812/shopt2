@@ -65,6 +65,8 @@
     <string name="all_items_unchecked">Tous les articles décochés</string>
     <string name="checked_items_cleared">Articles cochés supprimés</string>
     <string name="item_added">Article ajouté</string>
+    <string name="duplicate_item">%s existe déjà dans ce magasin</string>
+    <string name="no_items_matching">Aucun article ne correspond à votre recherche</string>
     <string name="item_name_empty">Le nom de l\'article ne peut pas être vide</string>
     <string name="no_items_selected">Aucun article sélectionné</string>
     <string name="delete_items">Supprimer les articles</string>
@@ -77,6 +79,7 @@
     <string name="cd_add_to_shopping_list">Ajouter à la liste de courses</string>
     <string name="cd_delete_checked_items">Supprimer les articles cochés</string>
     <string name="cd_select_item">Sélectionner l\'article</string>
+    <string name="cd_clear_item_name">Effacer le nom de l\'article</string>
     <string name="cd_edit_item">Modifier l\'article</string>
     <string name="cd_collapse_indicator">Indicateur de repli</string>
     <string name="cd_uncheck_all_items_in_shop">Décocher tous les articles de ce magasin</string>

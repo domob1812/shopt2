@@ -2,11 +2,13 @@ package eu.domob.shopt2;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.widget.Toolbar;
@@ -14,7 +16,6 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.textfield.TextInputEditText;
 import eu.domob.shopt2.adapters.ItemEditAdapter;
 import eu.domob.shopt2.data.DatabaseHelper;
 import eu.domob.shopt2.data.Item;
@@ -29,11 +30,13 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
 
     private RecyclerView recyclerViewItems;
     private TextView tvEmptyState;
+    private EditText etItemName;
     private FloatingActionButton fabAddItem;
     
     private ItemEditAdapter itemEditAdapter;
+    private InputInsetsHandler inputInsetsHandler;
     private DatabaseHelper databaseHelper;
-    private List<Item> items;
+    private List<Item> items = new ArrayList<>();
     private long shopId;
     private String shopName;
 
@@ -42,10 +45,19 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_items_edit);
 
+        // As on the main screen, keep the item input from grabbing focus
+        // (and showing the soft keyboard) by default on a fresh start.
+        if (savedInstanceState == null) {
+            findViewById(R.id.rootLayout).requestFocus();
+        }
+
         getIntentExtras();
         initViews();
+        inputInsetsHandler = new InputInsetsHandler(findViewById(R.id.rootLayout), etItemName);
+        inputInsetsHandler.install();
         setupToolbar();
         setupRecyclerView();
+        setupAddItemInput();
         loadData();
     }
 
@@ -61,8 +73,21 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
     private void initViews() {
         recyclerViewItems = findViewById(R.id.recyclerViewItems);
         tvEmptyState = findViewById(R.id.tvEmptyState);
+        etItemName = findViewById(R.id.etItemName);
         fabAddItem = findViewById(R.id.fabAddItem);
         databaseHelper = DatabaseHelper.getInstance(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        inputInsetsHandler.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        inputInsetsHandler.onPause();
+        super.onPause();
     }
 
     private void setupToolbar() {
@@ -84,60 +109,94 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
         ItemTouchHelper.Callback callback = new ItemTouchHelperCallback(this);
         ItemTouchHelper touchHelper = new ItemTouchHelper(callback);
         touchHelper.attachToRecyclerView(recyclerViewItems);
-
-        fabAddItem.setOnClickListener(v -> showAddItemDialog());
     }
 
-    private void showAddItemDialog() {
-        showItemDialog(null, getString(R.string.add_item));
+    private void setupAddItemInput() {
+        AddItemInputBinder.bind(findViewById(R.id.tilItemName), etItemName,
+                fabAddItem, this::addItem);
+
+        // The list below acts as the suggestions: filter it by the typed
+        // prefix (same semantics as the main screen's autocomplete).
+        etItemName.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                itemEditAdapter.setFilter(s.toString());
+                updateEmptyState();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+    }
+
+    private void addItem() {
+        String itemName = etItemName.getText().toString().trim();
+        if (TextUtils.isEmpty(itemName)) {
+            Toast.makeText(this, R.string.item_name_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (hasDuplicateName(itemName, -1)) {
+            Toast.makeText(this, getString(R.string.duplicate_item, itemName), Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Item newItem = new Item(itemName, shopId, databaseHelper.getItemCountForShop(shopId));
+        databaseHelper.addItem(newItem);
+        // Clear first so the filter resets, then reload; keep the input
+        // focused so the next item can be typed straight away.
+        etItemName.setText("");
+        loadData();
+        Toast.makeText(this, R.string.item_added, Toast.LENGTH_SHORT).show();
+        etItemName.requestFocus();
+    }
+
+    /** Case-insensitive duplicate check within this shop, excluding {@code excludeId}. */
+    private boolean hasDuplicateName(String itemName, long excludeId) {
+        for (Item existing : items) {
+            if (existing.getId() != excludeId && existing.getName().equalsIgnoreCase(itemName)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void showEditItemDialog(Item item) {
-        showItemDialog(item, getString(R.string.edit_item));
-    }
-
-    private void showItemDialog(Item existingItem, String title) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(title);
+        builder.setTitle(getString(R.string.edit_item));
 
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_item, null);
-        TextInputEditText editText = dialogView.findViewById(R.id.etItemName);
-        if (existingItem != null) {
-            editText.setText(existingItem.getName());
-            editText.setSelection(editText.getText().length());
-        }
+        EditText editText = dialogView.findViewById(R.id.etItemName);
+        editText.setText(item.getName());
+        editText.setSelection(editText.getText().length());
         builder.setView(dialogView);
 
-        boolean isAdd = existingItem == null;
-        builder.setPositiveButton(isAdd ? R.string.add : R.string.save, null);
+        builder.setPositiveButton(R.string.save, null);
         builder.setNegativeButton(R.string.cancel, null);
 
         AlertDialog dialog = builder.create();
         dialog.setOnShowListener(d -> {
-            Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             View.OnClickListener submit = v -> {
                 String itemName = editText.getText().toString().trim();
                 if (TextUtils.isEmpty(itemName)) {
                     Toast.makeText(this, R.string.item_name_empty, Toast.LENGTH_SHORT).show();
                     return;
                 }
-
-                if (isAdd) {
-                    // Add new item and keep the dialog open for the next entry
-                    Item newItem = new Item(itemName, shopId, items.size());
-                    databaseHelper.addItem(newItem);
-                    loadData();
-                    Toast.makeText(this, R.string.item_added, Toast.LENGTH_SHORT).show();
-                    editText.setText("");
-                } else {
-                    // Update existing item and close the dialog
-                    existingItem.setName(itemName);
-                    databaseHelper.updateItem(existingItem);
-                    loadData();
-                    dialog.dismiss();
+                if (hasDuplicateName(itemName, item.getId())) {
+                    Toast.makeText(this, getString(R.string.duplicate_item, itemName), Toast.LENGTH_SHORT).show();
+                    return;
                 }
+                item.setName(itemName);
+                databaseHelper.updateItem(item);
+                loadData();
+                dialog.dismiss();
             };
-            positiveButton.setOnClickListener(submit);
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(submit);
             editText.setOnEditorActionListener((v, actionId, event) -> {
                 submit.onClick(v);
                 return true;
@@ -229,8 +288,13 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
     private void loadData() {
         items = databaseHelper.getItemsForShop(shopId);
         itemEditAdapter.updateItems(items);
+        updateEmptyState();
+    }
 
-        if (items.isEmpty()) {
+    private void updateEmptyState() {
+        if (itemEditAdapter.getItemCount() == 0) {
+            tvEmptyState.setText(itemEditAdapter.getAllItemCount() == 0
+                    ? R.string.no_items_yet : R.string.no_items_matching);
             tvEmptyState.setVisibility(View.VISIBLE);
             recyclerViewItems.setVisibility(View.GONE);
         } else {
@@ -301,5 +365,10 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
     @Override
     public void onItemMove(int fromPosition, int toPosition) {
         itemEditAdapter.moveItem(fromPosition, toPosition);
+    }
+
+    @Override
+    public boolean isDragEnabled() {
+        return !itemEditAdapter.isFiltered();
     }
 }

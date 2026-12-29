@@ -66,6 +66,8 @@
     <string name="all_items_unchecked">All items unchecked</string>
     <string name="checked_items_cleared">Checked items cleared</string>
     <string name="item_added">Item added</string>
+    <string name="duplicate_item">%s already exists in this shop</string>
+    <string name="no_items_matching">No items match your search</string>
     <string name="item_name_empty">Item name cannot be empty</string>
     <string name="no_items_selected">No items selected</string>
     <string name="delete_items">Delete Items</string>
@@ -78,6 +80,7 @@
     <string name="cd_add_to_shopping_list">Add to shopping list</string>
     <string name="cd_delete_checked_items">Delete checked items</string>
     <string name="cd_select_item">Select item</string>
+    <string name="cd_clear_item_name">Clear item name</string>
     <string name="cd_edit_item">Edit item</string>
     <string name="cd_collapse_indicator">Collapse indicator</string>
     <string name="cd_uncheck_all_items_in_shop">Uncheck all items in shop</string>

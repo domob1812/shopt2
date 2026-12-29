@@ -217,4 +217,9 @@ public class ShopEditActivity extends BaseActivity implements ShopEditAdapter.On
     public void onItemMove(int fromPosition, int toPosition) {
         shopEditAdapter.moveItem(fromPosition, toPosition);
     }
+
+    @Override
+    public boolean isDragEnabled() {
+        return true;
+    }
 }

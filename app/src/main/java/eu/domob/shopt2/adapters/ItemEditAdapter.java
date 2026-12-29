@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import eu.domob.shopt2.R;
 import eu.domob.shopt2.data.DatabaseHelper;
 import eu.domob.shopt2.data.Item;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -25,7 +26,13 @@ public class ItemEditAdapter extends RecyclerView.Adapter<ItemEditAdapter.ItemEd
         void onItemMoved(int fromPosition, int toPosition);
     }
 
-    private List<Item> items;
+    // Master list (all items for the shop, in stored order) and the
+    // currently displayed (possibly prefix-filtered) view of it. When no
+    // filter is active, displayedItems is the same reference as allItems,
+    // so drag-and-drop mutates the master list directly.
+    private List<Item> allItems;
+    private List<Item> displayedItems;
+    private String filterPrefix = "";
     private Context context;
     private DatabaseHelper databaseHelper;
     private OnItemEditListener listener;
@@ -33,7 +40,8 @@ public class ItemEditAdapter extends RecyclerView.Adapter<ItemEditAdapter.ItemEd
 
     public ItemEditAdapter(Context context, List<Item> items, OnItemEditListener listener) {
         this.context = context;
-        this.items = items;
+        this.allItems = items;
+        this.displayedItems = items;
         this.listener = listener;
         this.databaseHelper = DatabaseHelper.getInstance(context);
     }
@@ -47,18 +55,51 @@ public class ItemEditAdapter extends RecyclerView.Adapter<ItemEditAdapter.ItemEd
 
     @Override
     public void onBindViewHolder(@NonNull ItemEditViewHolder holder, int position) {
-        Item item = items.get(position);
+        Item item = displayedItems.get(position);
         holder.bind(item);
     }
 
     @Override
     public int getItemCount() {
-        return items.size();
+        return displayedItems.size();
     }
 
     public void updateItems(List<Item> newItems) {
-        this.items = newItems;
+        this.allItems = newItems;
+        applyFilter();
+    }
+
+    /**
+     * Filters the displayed items by a case-insensitive name prefix, matching
+     * the default {@link android.widget.ArrayAdapter} suggestion behaviour on
+     * the main screen. An empty prefix shows all items.
+     */
+    public void setFilter(String prefix) {
+        this.filterPrefix = prefix == null ? "" : prefix;
+        applyFilter();
+    }
+
+    private void applyFilter() {
+        if (filterPrefix.isEmpty()) {
+            displayedItems = allItems;
+        } else {
+            List<Item> filtered = new ArrayList<>();
+            for (Item item : allItems) {
+                if (item.getName().regionMatches(true, 0, filterPrefix, 0, filterPrefix.length())) {
+                    filtered.add(item);
+                }
+            }
+            displayedItems = filtered;
+        }
         notifyDataSetChanged();
+    }
+
+    public int getAllItemCount() {
+        return allItems.size();
+    }
+
+    public boolean isFiltered() {
+        return !filterPrefix.isEmpty();
     }
 
     public Set<Long> getCheckedItems() {
@@ -71,13 +112,18 @@ public class ItemEditAdapter extends RecyclerView.Adapter<ItemEditAdapter.ItemEd
     }
 
     public void moveItem(int fromPosition, int toPosition) {
+        // Filtered positions do not map to the underlying order; refuse to
+        // reorder while a filter is active.
+        if (!filterPrefix.isEmpty()) {
+            return;
+        }
         if (fromPosition < toPosition) {
             for (int i = fromPosition; i < toPosition; i++) {
-                Collections.swap(items, i, i + 1);
+                Collections.swap(allItems, i, i + 1);
             }
         } else {
             for (int i = fromPosition; i > toPosition; i--) {
-                Collections.swap(items, i, i - 1);
+                Collections.swap(allItems, i, i - 1);
             }
         }
         notifyItemMoved(fromPosition, toPosition);

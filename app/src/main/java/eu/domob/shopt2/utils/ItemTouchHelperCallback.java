@@ -8,6 +8,8 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
 
     public interface ItemTouchHelperAdapter {
         void onItemMove(int fromPosition, int toPosition);
+        /** Whether a drag may start at all (queried at gesture time). */
+        boolean isDragEnabled();
     }
 
     private final ItemTouchHelperAdapter adapter;
@@ -18,7 +20,7 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
 
     @Override
     public boolean isLongPressDragEnabled() {
-        return true;
+        return adapter.isDragEnabled();
     }
 
     @Override
@@ -28,6 +30,9 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
 
     @Override
     public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+        if (!adapter.isDragEnabled()) {
+            return 0;
+        }
         final int dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
         final int swipeFlags = 0;
         return makeMovementFlags(dragFlags, swipeFlags);
