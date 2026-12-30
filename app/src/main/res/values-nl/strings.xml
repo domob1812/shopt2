@@ -3,14 +3,11 @@
     <string name="shopping_list">Boodschappenlijst</string>
     <string name="edit_shops">Winkels aanpassen</string>
     <string name="edit_items">%s-Artikel aanpassen</string>
-    <string name="add_item">Artikel toevoegen</string>
-    <string name="add_shop">Winkel toevoegen</string>
     <string name="edit_shop">Winkel aanpassen</string>
     <string name="edit_item">Artikel aanpassen</string>
     <string name="shop_name">Winkelnaam</string>
     <string name="item_name">Artikelnaam</string>
     <string name="quantity">Hoeveelheid</string>
-    <string name="add">Toevoegen</string>
     <string name="save">Opslaan</string>
     <string name="cancel">Annuleren</string>
     <string name="delete">Verwijderen</string>

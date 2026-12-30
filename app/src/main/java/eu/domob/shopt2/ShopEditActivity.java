@@ -156,7 +156,7 @@ public class ShopEditActivity extends BaseActivity implements ShopEditAdapter.On
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle(getString(R.string.edit_shop));
 
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_shop, null);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_shop, null);
         com.google.android.material.textfield.TextInputEditText etName = dialogView.findViewById(R.id.etShopName);
         etName.setText(shop.getName());
         etName.setSelection(etName.getText().length());

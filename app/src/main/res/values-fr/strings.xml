@@ -3,14 +3,11 @@
     <string name="shopping_list">Liste de courses</string>
     <string name="edit_shops">Modifier les magasins</string>
     <string name="edit_items">Modifier les articles de %s</string>
-    <string name="add_item">Ajouter un article</string>
-    <string name="add_shop">Ajouter un magasin</string>
     <string name="edit_shop">Modifier le magasin</string>
     <string name="edit_item">Modifier l\'article</string>
     <string name="shop_name">Nom du magasin</string>
     <string name="item_name">Nom de l\'article</string>
     <string name="quantity">Quantité</string>
-    <string name="add">Ajouter</string>
     <string name="save">Enregistrer</string>
     <string name="cancel">Annuler</string>
     <string name="delete">Supprimer</string>

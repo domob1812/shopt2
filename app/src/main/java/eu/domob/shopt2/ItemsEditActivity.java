@@ -170,7 +170,7 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle(getString(R.string.edit_item));
 
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_item, null);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_item, null);
         EditText editText = dialogView.findViewById(R.id.etItemName);
         editText.setText(item.getName());
         editText.setSelection(editText.getText().length());
