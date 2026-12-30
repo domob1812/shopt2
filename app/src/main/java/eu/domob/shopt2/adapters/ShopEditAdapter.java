@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import eu.domob.shopt2.R;
 import eu.domob.shopt2.data.DatabaseHelper;
 import eu.domob.shopt2.data.Shop;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -24,14 +25,21 @@ public class ShopEditAdapter extends RecyclerView.Adapter<ShopEditAdapter.ShopEd
         void onShopMoved(int fromPosition, int toPosition);
     }
 
-    private List<Shop> shops;
+    // Master list (all shops, in stored order) and the currently
+    // displayed (possibly prefix-filtered) view of it. When no filter is
+    // active, displayedShops is the same reference as allShops, so
+    // drag-and-drop mutates the master list directly.
+    private List<Shop> allShops;
+    private List<Shop> displayedShops;
+    private String filterPrefix = "";
     private Context context;
     private DatabaseHelper databaseHelper;
     private OnShopEditListener listener;
 
     public ShopEditAdapter(Context context, List<Shop> shops, OnShopEditListener listener) {
         this.context = context;
-        this.shops = shops;
+        this.allShops = shops;
+        this.displayedShops = shops;
         this.listener = listener;
         this.databaseHelper = DatabaseHelper.getInstance(context);
     }
@@ -45,28 +53,66 @@ public class ShopEditAdapter extends RecyclerView.Adapter<ShopEditAdapter.ShopEd
 
     @Override
     public void onBindViewHolder(@NonNull ShopEditViewHolder holder, int position) {
-        Shop shop = shops.get(position);
+        Shop shop = displayedShops.get(position);
         holder.bind(shop);
     }
 
     @Override
     public int getItemCount() {
-        return shops.size();
+        return displayedShops.size();
     }
 
     public void updateShops(List<Shop> newShops) {
-        this.shops = newShops;
+        this.allShops = newShops;
+        applyFilter();
+    }
+
+    /**
+     * Filters the displayed shops by a case-insensitive name prefix,
+     * matching the default {@link android.widget.ArrayAdapter} suggestion
+     * behaviour on the main screen. An empty prefix shows all shops.
+     */
+    public void setFilter(String prefix) {
+        this.filterPrefix = prefix == null ? "" : prefix;
+        applyFilter();
+    }
+
+    private void applyFilter() {
+        if (filterPrefix.isEmpty()) {
+            displayedShops = allShops;
+        } else {
+            List<Shop> filtered = new ArrayList<>();
+            for (Shop shop : allShops) {
+                if (shop.getName().regionMatches(true, 0, filterPrefix, 0, filterPrefix.length())) {
+                    filtered.add(shop);
+                }
+            }
+            displayedShops = filtered;
+        }
         notifyDataSetChanged();
     }
 
+    public int getAllShopCount() {
+        return allShops.size();
+    }
+
+    public boolean isFiltered() {
+        return !filterPrefix.isEmpty();
+    }
+
     public void moveItem(int fromPosition, int toPosition) {
+        // Filtered positions do not map to the underlying order; refuse to
+        // reorder while a filter is active.
+        if (!filterPrefix.isEmpty()) {
+            return;
+        }
         if (fromPosition < toPosition) {
             for (int i = fromPosition; i < toPosition; i++) {
-                Collections.swap(shops, i, i + 1);
+                Collections.swap(allShops, i, i + 1);
             }
         } else {
             for (int i = fromPosition; i > toPosition; i--) {
-                Collections.swap(shops, i, i - 1);
+                Collections.swap(allShops, i, i - 1);
             }
         }
         notifyItemMoved(fromPosition, toPosition);

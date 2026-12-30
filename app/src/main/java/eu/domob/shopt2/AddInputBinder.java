@@ -7,15 +7,15 @@ import android.widget.EditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 /**
- * Wires a shared "add item" input bar: the add button and the keyboard's
+ * Wires a shared "add" input bar: the add button and the keyboard's
  * editor action both invoke {@code onAdd}, and the clear ("x") end icon
  * inside the text box clears the field and dismisses the soft keyboard.
  * The add logic itself (and any suggestions/filtering on the text) is left
  * to the caller.
  */
-public final class AddItemInputBinder {
+public final class AddInputBinder {
 
-    private AddItemInputBinder() {
+    private AddInputBinder() {
     }
 
     public static void bind(TextInputLayout inputLayout, EditText editText,

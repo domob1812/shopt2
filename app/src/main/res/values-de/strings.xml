@@ -15,9 +15,10 @@
     <string name="cancel">Abbrechen</string>
     <string name="delete">Löschen</string>
     <string name="delete_shop">Laden löschen</string>
-    <string name="delete_shop_message">„%1$s" wirklich löschen? Dabei werden auch alle %2$d Artikel in diesem Laden gelöscht.</string>
+    <string name="delete_shop_message">„%1$s“ wirklich löschen? Dabei werden auch alle %2$d Artikel in diesem Laden gelöscht.</string>
     <string name="select_shop">Laden auswählen</string>
     <string name="enter_item_name">Artikelname eingeben</string>
+    <string name="enter_shop_name">Ladenname eingeben</string>
     <string name="edit_quantity">Menge bearbeiten</string>
     <string name="quantity_hint">z. B. 2 kg, 3 Flaschen, 500 g, …</string>
     <string name="add_quantity">Menge hinzufügen</string>
@@ -66,7 +67,10 @@
     <string name="checked_items_cleared">Erledigte Artikel entfernt</string>
     <string name="item_added">Artikel hinzugefügt</string>
     <string name="duplicate_item">%s existiert bereits in diesem Laden</string>
+    <string name="duplicate_shop">%s existiert bereits</string>
     <string name="no_items_matching">Keine passenden Artikel</string>
+    <string name="no_shops_yet">Noch keine Läden</string>
+    <string name="no_shops_matching">Keine passenden Läden</string>
     <string name="item_name_empty">Der Artikelname darf nicht leer sein</string>
     <string name="no_items_selected">Keine Artikel ausgewählt</string>
     <string name="delete_items">Artikel löschen</string>
@@ -80,6 +84,7 @@
     <string name="cd_delete_checked_items">Ausgewählte Artikel löschen</string>
     <string name="cd_select_item">Artikel auswählen</string>
     <string name="cd_clear_item_name">Artikelname löschen</string>
+    <string name="cd_clear_shop_name">Ladenname löschen</string>
     <string name="cd_edit_item">Artikel bearbeiten</string>
     <string name="cd_collapse_indicator">Ein-/Ausklappen</string>
     <string name="cd_uncheck_all_items_in_shop">Alle Häkchen in diesem Laden entfernen</string>

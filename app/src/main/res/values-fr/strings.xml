@@ -18,6 +18,7 @@
     <string name="delete_shop_message">Supprimer « %1$s » ? Cela supprimera aussi les %2$d articles de ce magasin.</string>
     <string name="select_shop">Sélectionner un magasin</string>
     <string name="enter_item_name">Entrer le nom de l\'article</string>
+    <string name="enter_shop_name">Entrer le nom du magasin</string>
     <string name="edit_quantity">Modifier la quantité</string>
     <string name="quantity_hint">p. ex. 2 kg, 3 bouteilles, 500 g, etc.</string>
     <string name="add_quantity">Ajouter une quantité</string>
@@ -66,7 +67,10 @@
     <string name="checked_items_cleared">Articles cochés supprimés</string>
     <string name="item_added">Article ajouté</string>
     <string name="duplicate_item">%s existe déjà dans ce magasin</string>
+    <string name="duplicate_shop">%s existe déjà</string>
     <string name="no_items_matching">Aucun article ne correspond à votre recherche</string>
+    <string name="no_shops_yet">Aucun magasin pour l\'instant</string>
+    <string name="no_shops_matching">Aucun magasin ne correspond à votre recherche</string>
     <string name="item_name_empty">Le nom de l\'article ne peut pas être vide</string>
     <string name="no_items_selected">Aucun article sélectionné</string>
     <string name="delete_items">Supprimer les articles</string>
@@ -80,6 +84,7 @@
     <string name="cd_delete_checked_items">Supprimer les articles cochés</string>
     <string name="cd_select_item">Sélectionner l\'article</string>
     <string name="cd_clear_item_name">Effacer le nom de l\'article</string>
+    <string name="cd_clear_shop_name">Effacer le nom du magasin</string>
     <string name="cd_edit_item">Modifier l\'article</string>
     <string name="cd_collapse_indicator">Indicateur de repli</string>
     <string name="cd_uncheck_all_items_in_shop">Décocher tous les articles de ce magasin</string>

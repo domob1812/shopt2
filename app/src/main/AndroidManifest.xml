@@ -54,6 +54,7 @@
         <activity
             android:name=".ShopEditActivity"
             android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Shopt" />
             
         <activity

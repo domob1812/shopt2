@@ -125,7 +125,7 @@ public class MainActivity extends BaseActivity implements ShopCardAdapter.OnShop
         // Setup autocomplete for item names
         updateAutoComplete();
 
-        AddItemInputBinder.bind(findViewById(R.id.tilItemName), etItemName,
+        AddInputBinder.bind(findViewById(R.id.tilItemName), etItemName,
                 fabAddItem, this::addItemToShoppingList);
 
         // Add item when clicking on autocomplete suggestion

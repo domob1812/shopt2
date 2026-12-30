@@ -112,7 +112,7 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
     }
 
     private void setupAddItemInput() {
-        AddItemInputBinder.bind(findViewById(R.id.tilItemName), etItemName,
+        AddInputBinder.bind(findViewById(R.id.tilItemName), etItemName,
                 fabAddItem, this::addItem);
 
         // The list below acts as the suggestions: filter it by the typed
