@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.PopupMenu;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -350,6 +351,38 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
         showEditItemDialog(item);
     }
 
+    @Override
+    public boolean onLongPressItem(Item item, View anchor) {
+        Set<Long> checkedItemIds = itemEditAdapter.getCheckedItems();
+        if (checkedItemIds.isEmpty() || checkedItemIds.contains(item.getId())) {
+            return false;
+        }
+        PopupMenu popup = new PopupMenu(this, anchor);
+        getMenuInflater().inflate(R.menu.item_move_checked_menu, popup.getMenu());
+        popup.setOnMenuItemClickListener(menuItem -> {
+            if (menuItem.getItemId() == R.id.action_move_selected_above) {
+                moveCheckedItems(item, true);
+                return true;
+            } else if (menuItem.getItemId() == R.id.action_move_selected_below) {
+                moveCheckedItems(item, false);
+                return true;
+            }
+            return false;
+        });
+        popup.show();
+        return true;
+    }
+
+    private void moveCheckedItems(Item target, boolean above) {
+        int movedCount = itemEditAdapter.moveCheckedItems(target, above);
+        if (movedCount == 0) {
+            return;
+        }
+        databaseHelper.reorderItems(shopId, itemEditAdapter.getOrderedItemIds());
+        itemEditAdapter.clearCheckedItems();
+        Toast.makeText(this, getResources().getQuantityString(R.plurals.items_moved, movedCount, movedCount), Toast.LENGTH_SHORT).show();
+    }
+
 
 
     @Override
@@ -369,6 +402,11 @@ public class ItemsEditActivity extends BaseActivity implements ItemEditAdapter.O
 
     @Override
     public boolean isDragEnabled() {
-        return !itemEditAdapter.isFiltered();
+        // No dragging while items are checked: a long-press on an unchecked
+        // row then shows the move-selected menu instead, and a long-press on
+        // a checked row is a no-op.
+        return itemEditAdapter != null
+                && !itemEditAdapter.isFiltered()
+                && itemEditAdapter.getCheckedItems().isEmpty();
     }
 }

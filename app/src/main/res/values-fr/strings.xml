@@ -111,6 +111,8 @@
     <string name="demo_item_hammer">Marteau</string>
     <string name="demo_item_cookies">Biscuits</string>
     <string name="sort_alphabetically">Trier par ordre alphabétique</string>
+    <string name="move_selected_above">Déplacer la sélection au-dessus</string>
+    <string name="move_selected_below">Déplacer la sélection en dessous</string>
     <string name="share_shopping_list">Partager la liste de courses</string>
     <string name="copy_or_move">Copier ou déplacer</string>
     <string name="copy">Copier</string>

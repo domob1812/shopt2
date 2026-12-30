@@ -3,3 +3,7 @@
   and adds new shops/items with the + button, replacing the previous
   add dialogs.
 * Duplicate names are now rejected when adding or renaming shops/items.
+* Move multiple checked items at once on the edit-items screen: check one
+  or more items, then long-press another item and choose "Move selection
+  above" or "Move selection below" to place them (in their existing order)
+  just above or below it. This also works while the list is filtered.

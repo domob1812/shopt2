@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/action_move_selected_above"
+        android:title="@string/move_selected_above" />
+
+    <item
+        android:id="@+id/action_move_selected_below"
+        android:title="@string/move_selected_below" />
+
+</menu>

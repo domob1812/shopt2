@@ -112,6 +112,8 @@
     <string name="demo_item_hammer">Hammer</string>
     <string name="demo_item_cookies">Cookies</string>
     <string name="sort_alphabetically">Sort alphabetically</string>
+    <string name="move_selected_above">Move selection above</string>
+    <string name="move_selected_below">Move selection below</string>
     <string name="share_shopping_list">Share shopping list</string>
     <string name="copy_or_move">Copy or move</string>
     <string name="copy">Copy</string>

@@ -24,6 +24,11 @@ public class ItemEditAdapter extends RecyclerView.Adapter<ItemEditAdapter.ItemEd
     public interface OnItemEditListener {
         void onEditItem(Item item);
         void onItemMoved(int fromPosition, int toPosition);
+        /**
+         * Handle a long-press on a row. Return {@code true} if the press was
+         * consumed (e.g. a menu was shown), {@code false} otherwise.
+         */
+        boolean onLongPressItem(Item item, View anchor);
     }
 
     // Master list (all items for the shop, in stored order) and the
@@ -96,6 +101,56 @@ public class ItemEditAdapter extends RecyclerView.Adapter<ItemEditAdapter.ItemEd
 
     public int getAllItemCount() {
         return allItems.size();
+    }
+
+    /** Ids of all items in stored order, regardless of any active filter. */
+    public List<Long> getOrderedItemIds() {
+        List<Long> ids = new ArrayList<>();
+        for (Item item : allItems) {
+            ids.add(item.getId());
+        }
+        return ids;
+    }
+
+    /**
+     * Moves all checked items, in their existing relative order (as found in
+     * the unfiltered master list), to immediately before ({@code above}) or
+     * after the target item. Checked items hidden by an active filter move
+     * along with the rest. Returns the number of items moved, or 0 if there
+     * is no selection or the target itself is checked.
+     */
+    public int moveCheckedItems(Item target, boolean above) {
+        if (checkedItems.isEmpty() || checkedItems.contains(target.getId())) {
+            return 0;
+        }
+        if (!allItems.contains(target)) {
+            return 0;
+        }
+        List<Item> selected = new ArrayList<>();
+        for (Item item : allItems) {
+            if (checkedItems.contains(item.getId())) {
+                selected.add(item);
+            }
+        }
+        if (selected.isEmpty()) {
+            return 0;
+        }
+        allItems.removeAll(selected);
+        int targetIndex = -1;
+        for (int i = 0; i < allItems.size(); i++) {
+            if (allItems.get(i).getId() == target.getId()) {
+                targetIndex = i;
+                break;
+            }
+        }
+        if (targetIndex < 0) {
+            // Target vanished (should not happen); restore the selection.
+            allItems.addAll(0, selected);
+            return 0;
+        }
+        allItems.addAll(above ? targetIndex : targetIndex + 1, selected);
+        applyFilter();
+        return selected.size();
     }
 
     public boolean isFiltered() {
@@ -173,6 +228,9 @@ public class ItemEditAdapter extends RecyclerView.Adapter<ItemEditAdapter.ItemEd
             itemView.setOnClickListener(v -> {
                 cbItemSelect.toggle();
             });
+
+            itemView.setOnLongClickListener(v ->
+                    listener != null && listener.onLongPressItem(item, v));
 
             btnEditItem.setOnClickListener(v -> {
                 if (listener != null) {

@@ -111,6 +111,8 @@
     <string name="demo_item_hammer">Hamer</string>
     <string name="demo_item_cookies">Koekjes</string>
     <string name="sort_alphabetically">Alfabetisch sorteren</string>
+    <string name="move_selected_above">Selectie omhoog verplaatsen</string>
+    <string name="move_selected_below">Selectie omlaag verplaatsen</string>
     <string name="share_shopping_list">Boodschappenlijst delen</string>
     <string name="copy_or_move">Kopiëren of verplaatsen</string>
     <string name="copy">Kopiëren</string>
