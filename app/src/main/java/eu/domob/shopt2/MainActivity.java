@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,8 +22,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -53,21 +50,7 @@ public class MainActivity extends BaseActivity implements ShopCardAdapter.OnShop
     private ImportHelper importHelper;
     private ActivityResultLauncher<Intent> saveFileLauncher;
     private ActivityResultLauncher<Intent> openFileLauncher;
-    private boolean wasImeVisible = false;
-    private boolean isResumed = false;
-
-    // Deferred so that an IME hide caused by the activity being paused (which
-    // happens right after) can cancel it; see onPause().  Only an explicit
-    // dismissal while we stay in the foreground actually clears the focus.
-    private final Runnable clearInputFocusRunnable = () -> {
-        if (isResumed && etItemName != null && etItemName.hasFocus()) {
-            etItemName.clearFocus();
-            View root = findViewById(R.id.rootLayout);
-            if (root != null) {
-                root.requestFocus();
-            }
-        }
-    };
+    private InputInsetsHandler inputInsetsHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -82,7 +65,8 @@ public class MainActivity extends BaseActivity implements ShopCardAdapter.OnShop
         }
 
         initViews();
-        setupImeDismissHandling();
+        inputInsetsHandler = new InputInsetsHandler(findViewById(R.id.rootLayout), etItemName);
+        inputInsetsHandler.install();
         setupToolbar();
         setupRecyclerView();
         setupAddItemInput();
@@ -95,17 +79,13 @@ public class MainActivity extends BaseActivity implements ShopCardAdapter.OnShop
     @Override
     protected void onResume() {
         super.onResume();
-        isResumed = true;
+        inputInsetsHandler.onResume();
         loadData();
     }
 
     @Override
     protected void onPause() {
-        isResumed = false;
-        View root = findViewById(R.id.rootLayout);
-        if (root != null) {
-            root.removeCallbacks(clearInputFocusRunnable);
-        }
+        inputInsetsHandler.onPause();
         super.onPause();
     }
 
@@ -117,54 +97,6 @@ public class MainActivity extends BaseActivity implements ShopCardAdapter.OnShop
         databaseHelper = DatabaseHelper.getInstance(this);
         exportHelper = new ExportHelper(this);
         importHelper = new ImportHelper(this);
-    }
-
-    private void setupImeDismissHandling() {
-        // When the user explicitly dismisses the soft keyboard while the item
-        // input is focused, drop focus back to the neutral root view.  Without
-        // this, the input keeps focus and the keyboard reopens on the next
-        // resume.  Only react to a visible -> hidden transition, and only while
-        // our window still has focus, so backgrounding with the keyboard open
-        // keeps focus (and the keyboard returning on resume), as before.  A
-        // physical keyboard is left untouched.
-        View root = findViewById(R.id.rootLayout);
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
-            boolean hasHardKeyboard = getResources().getConfiguration().keyboard
-                    != Configuration.KEYBOARD_NOKEYS;
-            if (imeVisible) {
-                // Keyboard (re)appeared, so any pending clear is stale.
-                v.removeCallbacks(clearInputFocusRunnable);
-            } else if (wasImeVisible && v.hasWindowFocus()
-                    && etItemName.hasFocus() && !hasHardKeyboard) {
-                // Visible -> hidden while still foregrounded: the user hid
-                // the keyboard.  Defer the clear so a pause/background that
-                // hides the IME at the same time can cancel it.
-                v.removeCallbacks(clearInputFocusRunnable);
-                v.postDelayed(clearInputFocusRunnable, 150);
-            }
-
-            // Android 15+ enforces edge-to-edge and no longer resizes the
-            // window for the IME, so reserve the bottom space ourselves;
-            // otherwise the keyboard overlaps the list and hidden items
-            // cannot be scrolled into view.  Older versions resize the window
-            // via windowSoftInputMode="adjustResize" instead.  While the
-            // keyboard is hidden the navigation bar still overlaps the
-            // content, so reserve space for whichever inset is larger.
-            int bottomInset = 0;
-            if (Build.VERSION.SDK_INT >= 35) {
-                int imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
-                int navBarBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
-                bottomInset = Math.max(imeBottom, navBarBottom);
-            }
-            if (v.getPaddingBottom() != bottomInset) {
-                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(),
-                        v.getPaddingRight(), bottomInset);
-            }
-
-            wasImeVisible = imeVisible;
-            return insets;
-        });
     }
 
     private void setupToolbar() {
@@ -193,13 +125,9 @@ public class MainActivity extends BaseActivity implements ShopCardAdapter.OnShop
         // Setup autocomplete for item names
         updateAutoComplete();
 
-        fabAddItem.setOnClickListener(v -> addItemToShoppingList());
+        AddInputBinder.bind(findViewById(R.id.tilItemName), etItemName,
+                fabAddItem, this::addItemToShoppingList);
 
-        etItemName.setOnEditorActionListener((v, actionId, event) -> {
-            addItemToShoppingList();
-            return true;
-        });
-        
         // Add item when clicking on autocomplete suggestion
         etItemName.setOnItemClickListener((parent, view, position, id) -> {
             addItemToShoppingList();

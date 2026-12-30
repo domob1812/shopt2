@@ -3,14 +3,11 @@
     <string name="shopping_list">Boodschappenlijst</string>
     <string name="edit_shops">Winkels aanpassen</string>
     <string name="edit_items">%s-Artikel aanpassen</string>
-    <string name="add_item">Artikel toevoegen</string>
-    <string name="add_shop">Winkel toevoegen</string>
     <string name="edit_shop">Winkel aanpassen</string>
     <string name="edit_item">Artikel aanpassen</string>
     <string name="shop_name">Winkelnaam</string>
     <string name="item_name">Artikelnaam</string>
     <string name="quantity">Hoeveelheid</string>
-    <string name="add">Toevoegen</string>
     <string name="save">Opslaan</string>
     <string name="cancel">Annuleren</string>
     <string name="delete">Verwijderen</string>
@@ -18,6 +15,7 @@
     <string name="delete_shop_message">"%1$s\" echt verwijderen? Dit zal ook alle %2$d artikelen in de winkel verwijderen.</string>
     <string name="select_shop">Selecteer winkel</string>
     <string name="enter_item_name">Artikelnaam invoeren</string>
+    <string name="enter_shop_name">Winkelnaam invoeren</string>
     <string name="edit_quantity">Hoeveelheid aanpassen</string>
     <string name="quantity_hint">bijv. 2 kg, 3 flessen, 500g, enz.</string>
     <string name="add_quantity">Hoeveelheid toevoegen</string>
@@ -65,6 +63,11 @@
     <string name="all_items_unchecked">Alle artikelen uitgevinkt</string>
     <string name="checked_items_cleared">Afgevinkte artikelen opgeschoond</string>
     <string name="item_added">Artikel toegevoegd</string>
+    <string name="duplicate_item">%s bestaat al in deze winkel</string>
+    <string name="duplicate_shop">%s bestaat al</string>
+    <string name="no_items_matching">Geen artikelen komen overeen met uw zoekopdracht</string>
+    <string name="no_shops_yet">Nog geen winkels</string>
+    <string name="no_shops_matching">Geen winkels komen overeen met uw zoekopdracht</string>
     <string name="item_name_empty">Artikelnaam mag niet leeg zijn</string>
     <string name="no_items_selected">Geen artikelen geselecteerd</string>
     <string name="delete_items">Verwijder artikelen</string>
@@ -77,6 +80,8 @@
     <string name="cd_add_to_shopping_list">Toevoegen aan boodschappenlijst</string>
     <string name="cd_delete_checked_items">Verwijder afgevinkte artikelen</string>
     <string name="cd_select_item">Selecteer artikel</string>
+    <string name="cd_clear_item_name">Artikelnaam wissen</string>
+    <string name="cd_clear_shop_name">Winkelnaam wissen</string>
     <string name="cd_edit_item">Artikel aanpassen</string>
     <string name="cd_collapse_indicator">Inklapsymbool</string>
     <string name="cd_uncheck_all_items_in_shop">Alle artikelen in winkel uitvinken</string>
