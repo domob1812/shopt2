@@ -1,0 +1,5 @@
+* Unified the shop and item management screens with the main shopping
+  list: a text box at the top now both filters the list as you type
+  and adds new shops/items with the + button, replacing the previous
+  add dialogs.
+* Duplicate names are now rejected when adding or renaming shops/items.
