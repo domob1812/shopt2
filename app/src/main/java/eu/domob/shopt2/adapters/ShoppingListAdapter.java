@@ -24,12 +24,19 @@ public class ShoppingListAdapter extends RecyclerView.Adapter<ShoppingListAdapte
     private List<ShoppingListItem> items;
     private Context context;
     private OnShoppingListListener listener;
+    private final long shopId;
 
-    public ShoppingListAdapter(Context context, List<ShoppingListItem> items, OnShoppingListListener listener) {
+    public ShoppingListAdapter(Context context, long shopId, List<ShoppingListItem> items, OnShoppingListListener listener) {
         this.context = context;
+        this.shopId = shopId;
         this.items = items;
         this.listener = listener;
         setHasStableIds(true);
+    }
+
+    /** The shop whose items this adapter displays. */
+    public long getShopId() {
+        return shopId;
     }
 
     @NonNull
@@ -130,13 +137,15 @@ public class ShoppingListAdapter extends RecyclerView.Adapter<ShoppingListAdapte
             });
 
             btnAddQuantity.setOnClickListener(v -> {
-                if (listener != null) {
+                // Ignore stale clicks from a holder that has been recycled
+                // but not yet rebound to a new item.
+                if (listener != null && getAdapterPosition() != RecyclerView.NO_POSITION) {
                     listener.onQuantityClicked(item);
                 }
             });
 
             tvQuantity.setOnClickListener(v -> {
-                if (listener != null) {
+                if (listener != null && getAdapterPosition() != RecyclerView.NO_POSITION) {
                     listener.onQuantityClicked(item);
                 }
             });

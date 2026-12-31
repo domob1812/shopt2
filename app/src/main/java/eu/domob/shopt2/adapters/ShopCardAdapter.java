@@ -30,7 +30,6 @@ public class ShopCardAdapter extends RecyclerView.Adapter<ShopCardAdapter.ShopCa
     private Context context;
     private DatabaseHelper databaseHelper;
     private OnShopCardListener listener;
-    private final RecyclerView.RecycledViewPool viewPool = new RecyclerView.RecycledViewPool();
     private ShoppingListAdapter.OnShoppingListListener shoppingListListener;
 
     public ShopCardAdapter(Context context, List<Shop> shops, OnShopCardListener listener, ShoppingListAdapter.OnShoppingListListener shoppingListListener) {
@@ -50,8 +49,9 @@ public class ShopCardAdapter extends RecyclerView.Adapter<ShopCardAdapter.ShopCa
 
     @Override
     public void onBindViewHolder(@NonNull ShopCardViewHolder holder, int position) {
-        Shop shop = shops.get(position);
-        holder.bind(shop);
+        if (position >= 0 && position < shops.size()) {
+            holder.bind(shops.get(position));
+        }
     }
 
     @Override
@@ -154,8 +154,9 @@ public class ShopCardAdapter extends RecyclerView.Adapter<ShopCardAdapter.ShopCa
             btnUncheckShop = itemView.findViewById(R.id.btnUncheckShop);
             btnEditItems = itemView.findViewById(R.id.btnEditItems);
             recyclerViewShoppingItems = itemView.findViewById(R.id.recyclerViewShoppingItems);
-            recyclerViewShoppingItems.setRecycledViewPool(viewPool);
-
+            // Deliberately no shared RecycledViewPool here: each card's list
+            // keeps its own pool, so a row bound for one shop can never be
+            // handed to another shop's list.
             recyclerViewShoppingItems.setLayoutManager(new LinearLayoutManager(context));
         }
 
@@ -198,25 +199,20 @@ public class ShopCardAdapter extends RecyclerView.Adapter<ShopCardAdapter.ShopCa
                 databaseHelper.updateShopCollapsedState(shop.getId(), shop.isCollapsed());
                 updateCollapseState(shop.isCollapsed());
             });
-            
-            // Update collapse state
-            updateCollapseState(shop.isCollapsed());
 
+            // Set up the inner list for this shop.  Always create a new
+            // adapter (and detach the old one for empty shops) so a recycled
+            // holder can never keep showing a previous shop's items.
             if (itemCount == 0) {
-                tvEmptyShop.setVisibility(shop.isCollapsed() ? View.GONE : View.VISIBLE);
-                recyclerViewShoppingItems.setVisibility(View.GONE);
                 shoppingListAdapter = null;
+                recyclerViewShoppingItems.setAdapter(null);
             } else {
-                tvEmptyShop.setVisibility(View.GONE);
-                recyclerViewShoppingItems.setVisibility(shop.isCollapsed() ? View.GONE : View.VISIBLE);
-                
-                // Always create new adapter to avoid stale references
-                shoppingListAdapter = new ShoppingListAdapter(context, shoppingItems, new ShoppingListAdapter.OnShoppingListListener() {
+                ShoppingListAdapter newAdapter = new ShoppingListAdapter(context, shop.getId(), shoppingItems, new ShoppingListAdapter.OnShoppingListListener() {
                         @Override
                         public void onItemChecked(ShoppingListItem item, boolean isChecked, int position) {
                             item.setChecked(isChecked);
                             databaseHelper.updateShoppingListItem(item);
-                            
+
                             // Read preference fresh to handle changes
                             SharedPreferences prefs = context.getSharedPreferences("preferences", Context.MODE_PRIVATE);
                             boolean dropTickedToBottom = prefs.getBoolean("drop_ticked_to_bottom", false);
@@ -224,7 +220,19 @@ public class ShopCardAdapter extends RecyclerView.Adapter<ShopCardAdapter.ShopCa
                             // This ensures the correct order is always displayed
                             // Use the shopId from the item itself, not from captured shop variable
                             List<ShoppingListItem> updatedItems = databaseHelper.getShoppingListForShop(item.getShopId(), dropTickedToBottom);
-                            shoppingListAdapter.updateItems(updatedItems);
+
+                            // Update only the adapter currently attached to
+                            // this card, and only if it belongs to the same
+                            // shop as the checked item.  Dereferencing the
+                            // mutable shoppingListAdapter field here would
+                            // let a stale callback (e.g. from a recycled
+                            // row) overwrite a different shop's list with
+                            // this shop's items.
+                            RecyclerView.Adapter<?> attached = recyclerViewShoppingItems.getAdapter();
+                            if (attached instanceof ShoppingListAdapter
+                                    && ((ShoppingListAdapter) attached).getShopId() == item.getShopId()) {
+                                ((ShoppingListAdapter) attached).updateItems(updatedItems);
+                            }
                         }
 
                         @Override
@@ -234,8 +242,12 @@ public class ShopCardAdapter extends RecyclerView.Adapter<ShopCardAdapter.ShopCa
                             }
                         }
                     });
-                recyclerViewShoppingItems.setAdapter(shoppingListAdapter);
+                shoppingListAdapter = newAdapter;
+                recyclerViewShoppingItems.setAdapter(newAdapter);
             }
+
+            // Update collapse state last, once the adapter reflects this shop.
+            updateCollapseState(shop.isCollapsed());
         }
 
         private void updateCollapseState(boolean isCollapsed) {
